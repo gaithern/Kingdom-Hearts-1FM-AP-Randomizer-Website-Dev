@@ -75,6 +75,12 @@
                         <button type="button" class="secondary" id="select-none-candidates-button">Select None</button>
                         <span id="candidate-count" class="pool-count"></span>
                     </div>
+                    <div class="action-row">
+                        <button type="button" class="secondary" id="save-pool-button">Save Pool to File</button>
+                        <button type="button" class="secondary" id="load-pool-button">Load Pool from File</button>
+                        <input type="file" id="load-pool-file-input" accept=".json" style="display:none;">
+                    </div>
+                    <div id="pool-file-result" class="result-box"></div>
                     <div id="candidate-groups" class="candidate-list"></div>
                 </div>
 
@@ -737,6 +743,102 @@
                     updateCandidateCount();
                 }
 
+                function savePoolToFile() {
+                    const copiesByItemName = {};
+                    selectedCandidates.forEach((copies, itemName) => {
+                        copiesByItemName[itemName] = copies;
+                    });
+                    const fileText = JSON.stringify({ items: copiesByItemName }, null, 2);
+                    const fileBlob = new Blob([fileText], { type: 'application/json' });
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = URL.createObjectURL(fileBlob);
+                    downloadLink.download = 'draft_pool.json';
+                    downloadLink.click();
+                    URL.revokeObjectURL(downloadLink.href);
+                }
+
+                function readCopiesByItemName(fileText) {
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(fileText);
+                    } catch (error) {
+                        return null;
+                    }
+                    if (!parsed || typeof parsed.items !== 'object' || parsed.items === null || Array.isArray(parsed.items)) {
+                        return null;
+                    }
+                    return parsed.items;
+                }
+
+                function copiesToLoad(requestedCopies, maximumCopies) {
+                    let copies = Math.round(Number(requestedCopies));
+                    if (!Number.isFinite(copies)) {
+                        copies = 1;
+                    }
+                    if (copies > maximumCopies) {
+                        copies = maximumCopies;
+                    }
+                    return copies;
+                }
+
+                function applyLoadedPool(copiesByItemName) {
+                    const loadedItemNames = new Set();
+                    const checkboxes = document.querySelectorAll('.candidate-checkbox');
+                    for (const checkbox of checkboxes) {
+                        const itemName = checkbox.value;
+                        const isInFile = Object.prototype.hasOwnProperty.call(copiesByItemName, itemName);
+                        if (!isInFile) {
+                            setCandidateChecked(checkbox, false);
+                            continue;
+                        }
+                        const copiesInput = checkbox.closest('tr').querySelector('.candidate-copies');
+                        let maximumCopies = 1;
+                        if (copiesInput) {
+                            maximumCopies = Number(copiesInput.max);
+                        }
+                        const copies = copiesToLoad(copiesByItemName[itemName], maximumCopies);
+                        if (copies < 1) {
+                            setCandidateChecked(checkbox, false);
+                            continue;
+                        }
+                        if (copiesInput) {
+                            copiesInput.value = copies;
+                        }
+                        setCandidateChecked(checkbox, true);
+                        loadedItemNames.add(itemName);
+                    }
+                    updateCandidateCount();
+
+                    const skippedItemNames = [];
+                    for (const itemName of Object.keys(copiesByItemName)) {
+                        if (!loadedItemNames.has(itemName)) {
+                            skippedItemNames.push(itemName);
+                        }
+                    }
+                    return { loadedCount: loadedItemNames.size, skippedItemNames: skippedItemNames };
+                }
+
+                async function loadPoolFromFile() {
+                    const fileInput = document.getElementById('load-pool-file-input');
+                    const poolFileResult = document.getElementById('pool-file-result');
+                    const file = fileInput.files[0];
+                    fileInput.value = '';
+                    if (!file) {
+                        return;
+                    }
+                    const copiesByItemName = readCopiesByItemName(await file.text());
+                    if (copiesByItemName === null) {
+                        setResultState(poolFileResult, 'That file is not a saved draft pool.', 'error');
+                        return;
+                    }
+                    const loadResult = applyLoadedPool(copiesByItemName);
+                    let message = `Loaded ${loadResult.loadedCount} item(s).`;
+                    if (loadResult.skippedItemNames.length > 0) {
+                        message = message + ` Skipped ${loadResult.skippedItemNames.length} not in this seed: ${escapeHtml(loadResult.skippedItemNames.join(', '))}`;
+                    }
+                    setResultState(poolFileResult, message, 'success');
+                }
+
                 function setAllCandidates(checked) {
                     document.querySelectorAll('.candidate-checkbox').forEach((checkbox) => setCandidateChecked(checkbox, checked));
                     updateCandidateCount();
@@ -915,6 +1017,11 @@
                 document.getElementById('leave-game-button').addEventListener('click', leaveGame);
                 document.getElementById('start-draft-button').addEventListener('click', startDraft);
                 document.getElementById('shuffle-order-button').addEventListener('click', shuffleOrder);
+                document.getElementById('save-pool-button').addEventListener('click', savePoolToFile);
+                document.getElementById('load-pool-button').addEventListener('click', () => {
+                    document.getElementById('load-pool-file-input').click();
+                });
+                document.getElementById('load-pool-file-input').addEventListener('change', loadPoolFromFile);
                 document.getElementById('select-all-candidates-button').addEventListener('click', () => setAllCandidates(true));
                 document.getElementById('select-none-candidates-button').addEventListener('click', () => setAllCandidates(false));
 
