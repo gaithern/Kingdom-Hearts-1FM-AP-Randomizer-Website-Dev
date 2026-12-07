@@ -161,6 +161,93 @@ function resetTrackerOptionsToDefaults() {
   redrawIfConnected();
 }
 
+function getChoiceValueToSave(choice) {
+  const savedChoice = trackerChoices[choice.key];
+  if (savedChoice === undefined) {
+    return choice.isOnByDefault;
+  }
+  return savedChoice;
+}
+
+function saveTrackerOptionsToFile() {
+  const choicesToSave = {};
+  for (const choice of getAllChoices()) {
+    choicesToSave[choice.key] = getChoiceValueToSave(choice);
+  }
+  const fileText = JSON.stringify({ options: choicesToSave }, null, 2);
+  const fileBlob = new Blob([fileText], { type: "application/json" });
+  const downloadLink = document.createElement("a");
+  downloadLink.href = URL.createObjectURL(fileBlob);
+  downloadLink.download = "tracker_options.json";
+  downloadLink.click();
+  URL.revokeObjectURL(downloadLink.href);
+}
+
+function readOptionsFromFileText(fileText) {
+  let parsed;
+  try {
+    parsed = JSON.parse(fileText);
+  } catch (error) {
+    return null;
+  }
+  if (!parsed || typeof parsed.options !== "object" || parsed.options === null || Array.isArray(parsed.options)) {
+    return null;
+  }
+  return parsed.options;
+}
+
+function applyLoadedOptions(loadedOptions) {
+  const newChoices = {};
+  const loadedKeys = new Set();
+  for (const choice of getAllChoices()) {
+    const loadedValue = loadedOptions[choice.key];
+    if (loadedValue === true || loadedValue === false) {
+      newChoices[choice.key] = loadedValue;
+      loadedKeys.add(choice.key);
+    }
+  }
+  trackerChoices = newChoices;
+  saveTrackerChoices();
+  drawTrackerOptions();
+  redrawIfConnected();
+
+  const skippedKeys = [];
+  for (const key of Object.keys(loadedOptions)) {
+    if (!loadedKeys.has(key)) {
+      skippedKeys.push(key);
+    }
+  }
+  return { loadedCount: loadedKeys.size, skippedKeys: skippedKeys };
+}
+
+function showOptionsFileResult(message) {
+  document.getElementById("options-file-result").textContent = message;
+}
+
+async function loadTrackerOptionsFromFile() {
+  const fileInput = document.getElementById("load-options-file-input");
+  const file = fileInput.files[0];
+  fileInput.value = "";
+  if (!file) {
+    return;
+  }
+  const loadedOptions = readOptionsFromFileText(await file.text());
+  if (loadedOptions === null) {
+    showOptionsFileResult("That file is not a saved tracker options file.");
+    return;
+  }
+  const loadResult = applyLoadedOptions(loadedOptions);
+  let message = "Loaded " + loadResult.loadedCount + " option(s).";
+  if (loadResult.skippedKeys.length > 0) {
+    message += " Skipped unknown: " + loadResult.skippedKeys.join(", ");
+  }
+  showOptionsFileResult(message);
+}
+
+function openLoadOptionsFilePicker() {
+  document.getElementById("load-options-file-input").click();
+}
+
 function handleTrackerChoicesChangedInAnotherWindow(event) {
   if (event.key !== trackerChoicesStorageKey) {
     return;
@@ -178,5 +265,8 @@ function setUpTrackerOptions() {
   drawTrackerOptions();
   document.getElementById("tracker-options").addEventListener("change", handleTrackerOptionClicked);
   document.getElementById("reset-options-button").addEventListener("click", resetTrackerOptionsToDefaults);
+  document.getElementById("save-options-button").addEventListener("click", saveTrackerOptionsToFile);
+  document.getElementById("load-options-button").addEventListener("click", openLoadOptionsFilePicker);
+  document.getElementById("load-options-file-input").addEventListener("change", loadTrackerOptionsFromFile);
   window.addEventListener("storage", handleTrackerChoicesChangedInAnotherWindow);
 }
