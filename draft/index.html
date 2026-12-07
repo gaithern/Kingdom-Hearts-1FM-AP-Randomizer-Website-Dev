@@ -47,6 +47,12 @@
                 <div id="seat-list" class="seat-list"></div>
                 <div id="status-message" class="result-box"></div>
 
+                <div id="starting-items-section" style="display:none;">
+                    <h3>Starting Inventory</h3>
+                    <p class="seed-actions__hint">Everyone starts the seed with these items.</p>
+                    <div id="starting-items" class="item-pool"></div>
+                </div>
+
                 <div id="pool-section" style="display:none;">
                     <h3 id="pool-section-title">Item Pool</h3>
                     <div id="item-pool" class="item-pool"></div>
@@ -411,6 +417,42 @@
                     });
                 }
 
+                function startingItemRowHtml(startingItem) {
+                    const icon = iconFor(startingItem.item_name, startingItem.category);
+                    let iconImage = '';
+                    if (icon) {
+                        iconImage = `<img class="pool-icon" src="${icon}" alt="" loading="lazy">`;
+                    }
+                    let countText = '';
+                    if (startingItem.quantity > 1) {
+                        countText = ` <span class="pool-count">&times;${startingItem.quantity}</span>`;
+                    }
+                    return `
+                        <tr>
+                            <td>${iconImage}${escapeHtml(startingItem.item_name)}${countText}</td>
+                            <td>${escapeHtml(startingItem.category)}</td>
+                        </tr>`;
+                }
+
+                function renderStartingItems(startingItems) {
+                    const section = document.getElementById('starting-items-section');
+                    if (!startingItems || startingItems.length === 0) {
+                        section.style.display = 'none';
+                        return;
+                    }
+                    section.style.display = 'block';
+
+                    let rows = '';
+                    for (const startingItem of startingItems) {
+                        rows = rows + startingItemRowHtml(startingItem);
+                    }
+                    document.getElementById('starting-items').innerHTML = `
+                        <table class="location-table">
+                            <thead><tr><th>Item</th><th>Category</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>`;
+                }
+
                 function updateCandidateCount() {
                     let selected = 0;
                     selectedCandidates.forEach((copies) => { selected += copies; });
@@ -583,6 +625,8 @@
                     }).join('');
 
                     setResultState(statusMessage, STATUS_LABELS[state.status] || state.status, state.status === 'error' ? 'error' : 'info');
+
+                    renderStartingItems(state.starting_items);
 
                     const hostChoosingPool = state.status === 'pool_selection' && state.is_host;
                     document.getElementById('host-start-section').style.display = hostChoosingPool ? 'flex' : 'none';
