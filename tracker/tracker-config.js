@@ -49,7 +49,7 @@ const trackerConfig = {
   ],
 
   "cornerIconOptions": [
-    { "key": "arts", "name": "Arts", "isOnByDefault": false }
+    { "key": "arts", "name": "Arts", "isOnByDefault": true }
   ],
 
   "broadcastOptions": [
@@ -68,7 +68,7 @@ const trackerConfig = {
       { "label": "Stop", "countsItems": ["Progressive Stop"], "icon": "tracker/images/Stop Magic.png", "cornerIconItem": "Stop Arts", "cornerIconOption": "arts", "cornerIcon": "tracker/images/Key Item.png" },
       { "label": "Aero", "countsItems": ["Progressive Aero"], "icon": "tracker/images/Aero Magic.png", "cornerIconItem": "Aero Arts", "cornerIconOption": "arts", "cornerIcon": "tracker/images/Key Item.png" }
     ] },
-    { "key": "keyblades", "name": "Keyblades", "isOnByDefault": false, "items": [
+    { "key": "keyblades", "name": "Keyblades", "isOnByDefault": true, "items": [
       { "label": "Keyblades", "countsItems": ["Oathkeeper", "Lionheart", "Lady Luck", "Jungle King", "Spellbinder", "Three Wishes", "Crabclaw", "Pumpkinhead", "Olympia", "Wishing Star", "Fairy Harp", "Divine Rose", "Oblivion"], "icon": "tracker/images/Keyblade.png" }
     ] },
     { "key": "summons", "name": "Summons", "isOnByDefault": true, "items": [
@@ -97,7 +97,7 @@ const trackerConfig = {
     { "key": "air_guard_dodge_roll", "name": "Air Guard/Dodge Roll", "isOnByDefault": false, "items": [
       { "label": "Air Guard/Dodge Roll", "countsItems": ["Air Guard/Dodge Roll"], "icon": "tracker/images/Air Guard Dodge Roll.png" }
     ] },
-    { "key": "combat_abilities", "name": "Combat Abilities", "isOnByDefault": false, "items": [
+    { "key": "combat_abilities", "name": "Combat Abilities", "isOnByDefault": true, "items": [
       { "label": "Combo Master", "countsItems": ["Combo Master"], "icon": "tracker/images/Combo Master.png" },
       { "label": "Air Combo Plus", "countsItems": ["Air Combo Plus"], "icon": "tracker/images/Air Combo Plus.png" },
       { "label": "Sonic Blade", "countsItems": ["Sonic Blade"], "icon": "tracker/images/Sonic Blade.png" },
@@ -105,13 +105,13 @@ const trackerConfig = {
       { "label": "Ragnarok", "countsItems": ["Ragnarok"], "icon": "tracker/images/Ragnarok.png" },
       { "label": "Counterattack", "countsItems": ["Counterattack"], "icon": "tracker/images/Counterattack.png" }
     ] },
-    { "key": "support_abilities", "name": "Support Abilities", "isOnByDefault": false, "items": [
+    { "key": "support_abilities", "name": "Support Abilities", "isOnByDefault": true, "items": [
       { "label": "Guard", "countsItems": ["Guard"], "icon": "tracker/images/Guard.png" },
       { "label": "Leaf Bracer", "countsItems": ["Leaf Bracer"], "icon": "tracker/images/Leaf Bracer.png" },
       { "label": "Second Chance", "countsItems": ["Second Chance"], "icon": "tracker/images/Second Chance.png" },
       { "label": "MP Rage", "countsItems": ["MP Rage"], "icon": "tracker/images/MP Rage.png" }
     ] },
-    { "key": "synthesis_materials", "name": "Synthesis Materials", "isOnByDefault": false, "items": [
+    { "key": "synthesis_materials", "name": "Synthesis Materials", "isOnByDefault": true, "items": [
       { "label": "Mythril", "countsItems": ["Mythril"], "icon": "tracker/images/Mythril.png" },
       { "label": "Orichalcum", "countsItems": ["Orichalcum"], "icon": "tracker/images/Orichalcum.png" }
     ] },
