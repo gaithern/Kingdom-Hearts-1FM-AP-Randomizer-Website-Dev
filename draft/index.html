@@ -47,15 +47,15 @@
                 <div id="seat-list" class="seat-list"></div>
                 <div id="status-message" class="result-box"></div>
 
-                <div id="starting-items-section" style="display:none;">
-                    <h3>Starting Inventory</h3>
-                    <p class="seed-actions__hint">Everyone starts the seed with these items.</p>
-                    <div id="starting-items" class="item-pool"></div>
-                </div>
-
                 <div id="pool-section" style="display:none;">
                     <h3 id="pool-section-title">Item Pool</h3>
                     <div id="item-pool" class="item-pool"></div>
+                </div>
+
+                <div id="starting-items-section" style="display:none;">
+                    <h3>Starting Inventory</h3>
+                    <p class="seed-actions__hint" id="starting-items-hint"></p>
+                    <div id="starting-items" class="item-pool"></div>
                 </div>
 
                 <div id="candidate-section" style="display:none;">
@@ -417,40 +417,151 @@
                     });
                 }
 
-                function startingItemRowHtml(startingItem) {
-                    const icon = iconFor(startingItem.item_name, startingItem.category);
+                function inventoryRowHtml(inventoryItem) {
+                    const icon = iconFor(inventoryItem.item_name, inventoryItem.category);
                     let iconImage = '';
                     if (icon) {
                         iconImage = `<img class="pool-icon" src="${icon}" alt="" loading="lazy">`;
                     }
+                    const totalQuantity = inventoryItem.seed_quantity + inventoryItem.drafted_quantity;
                     let countText = '';
-                    if (startingItem.quantity > 1) {
-                        countText = ` <span class="pool-count">&times;${startingItem.quantity}</span>`;
+                    if (totalQuantity > 1) {
+                        countText = ` <span class="pool-count">&times;${totalQuantity}</span>`;
+                    }
+                    let sourceText = 'Seed';
+                    if (inventoryItem.seed_quantity > 0 && inventoryItem.drafted_quantity > 0) {
+                        sourceText = 'Seed + Drafted';
+                    } else if (inventoryItem.drafted_quantity > 0) {
+                        sourceText = 'Drafted';
                     }
                     return `
                         <tr>
-                            <td>${iconImage}${escapeHtml(startingItem.item_name)}${countText}</td>
-                            <td>${escapeHtml(startingItem.category)}</td>
+                            <td>${iconImage}${escapeHtml(inventoryItem.item_name)}${countText}</td>
+                            <td>${escapeHtml(inventoryItem.category)}</td>
+                            <td class="pool-count">${sourceText}</td>
                         </tr>`;
                 }
 
-                function renderStartingItems(startingItems) {
+                function inventoryTableHtml(inventoryItems) {
+                    if (inventoryItems.length === 0) {
+                        return '<p class="seed-actions__hint">Nothing yet.</p>';
+                    }
+                    let rows = '';
+                    for (const inventoryItem of inventoryItems) {
+                        rows = rows + inventoryRowHtml(inventoryItem);
+                    }
+                    return `
+                        <table class="location-table">
+                            <thead><tr><th>Item</th><th>Category</th><th>From</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>`;
+                }
+
+                function buildCategoryByItemName(state) {
+                    const categoryByItemName = new Map();
+                    for (const candidate of state.candidates) {
+                        categoryByItemName.set(candidate.item_name, candidate.category);
+                    }
+                    for (const startingItem of state.starting_items) {
+                        categoryByItemName.set(startingItem.item_name, startingItem.category);
+                    }
+                    return categoryByItemName;
+                }
+
+                function compareInventoryItems(firstItem, secondItem) {
+                    const categoryOrder = firstItem.category.localeCompare(secondItem.category);
+                    if (categoryOrder !== 0) {
+                        return categoryOrder;
+                    }
+                    return firstItem.item_name.localeCompare(secondItem.item_name);
+                }
+
+                function buildSeatInventory(state, seatNumber, categoryByItemName) {
+                    const inventoryByItemName = new Map();
+                    for (const startingItem of state.starting_items) {
+                        inventoryByItemName.set(startingItem.item_name, {
+                            item_name: startingItem.item_name,
+                            category: startingItem.category,
+                            seed_quantity: startingItem.quantity,
+                            drafted_quantity: 0,
+                        });
+                    }
+                    for (const pick of state.picks) {
+                        if (pick.seat_number !== seatNumber) {
+                            continue;
+                        }
+                        if (!inventoryByItemName.has(pick.item_name)) {
+                            inventoryByItemName.set(pick.item_name, {
+                                item_name: pick.item_name,
+                                category: categoryByItemName.get(pick.item_name) || '',
+                                seed_quantity: 0,
+                                drafted_quantity: 0,
+                            });
+                        }
+                        const inventoryItem = inventoryByItemName.get(pick.item_name);
+                        inventoryItem.drafted_quantity = inventoryItem.drafted_quantity + 1;
+                    }
+                    const inventoryItems = Array.from(inventoryByItemName.values());
+                    inventoryItems.sort(compareInventoryItems);
+                    return inventoryItems;
+                }
+
+                function seatsWithYoursFirst(seats, yourSeatNumber) {
+                    const orderedSeats = [];
+                    for (const seat of seats) {
+                        if (seat.seat_number === yourSeatNumber) {
+                            orderedSeats.push(seat);
+                        }
+                    }
+                    for (const seat of seats) {
+                        if (seat.seat_number !== yourSeatNumber) {
+                            orderedSeats.push(seat);
+                        }
+                    }
+                    return orderedSeats;
+                }
+
+                function renderSeedStartingItems(state) {
+                    document.getElementById('starting-items-hint').textContent =
+                        'Everyone starts the seed with these items. Drafted items are added to each player\'s inventory once the draft starts.';
+                    const seedOnlyInventory = buildSeatInventory(state, null, new Map());
+                    document.getElementById('starting-items').innerHTML = inventoryTableHtml(seedOnlyInventory);
+                }
+
+                function renderEveryPlayersInventory(state) {
+                    document.getElementById('starting-items-hint').textContent =
+                        'Each player\'s starting inventory: the seed\'s starting items plus what they have drafted.';
+                    const categoryByItemName = buildCategoryByItemName(state);
+                    let html = '';
+                    for (const seat of seatsWithYoursFirst(state.seats, state.your_seat_number)) {
+                        let youText = '';
+                        if (seat.seat_number === state.your_seat_number) {
+                            youText = ' (you)';
+                        }
+                        const seatInventory = buildSeatInventory(state, seat.seat_number, categoryByItemName);
+                        html = html + `
+                            <h4>Seat ${seat.seat_number}: ${escapeHtml(seat.discord_name)}${youText}</h4>
+                            ${inventoryTableHtml(seatInventory)}`;
+                    }
+                    document.getElementById('starting-items').innerHTML = html;
+                }
+
+                function renderStartingItems(state) {
                     const section = document.getElementById('starting-items-section');
-                    if (!startingItems || startingItems.length === 0) {
+                    if (!state.starting_items) {
                         section.style.display = 'none';
                         return;
                     }
-                    section.style.display = 'block';
-
-                    let rows = '';
-                    for (const startingItem of startingItems) {
-                        rows = rows + startingItemRowHtml(startingItem);
+                    const draftHasStarted = state.status === 'drafting' || state.status === 'sending_items' || state.status === 'complete';
+                    if (draftHasStarted) {
+                        section.style.display = 'block';
+                        renderEveryPlayersInventory(state);
+                    } else if (state.status === 'pool_selection' && state.starting_items.length > 0) {
+                        section.style.display = 'block';
+                        renderSeedStartingItems(state);
+                    } else {
+                        section.style.display = 'none';
                     }
-                    document.getElementById('starting-items').innerHTML = `
-                        <table class="location-table">
-                            <thead><tr><th>Item</th><th>Category</th></tr></thead>
-                            <tbody>${rows}</tbody>
-                        </table>`;
                 }
 
                 function updateCandidateCount() {
@@ -626,7 +737,7 @@
 
                     setResultState(statusMessage, STATUS_LABELS[state.status] || state.status, state.status === 'error' ? 'error' : 'info');
 
-                    renderStartingItems(state.starting_items);
+                    renderStartingItems(state);
 
                     const hostChoosingPool = state.status === 'pool_selection' && state.is_host;
                     document.getElementById('host-start-section').style.display = hostChoosingPool ? 'flex' : 'none';
