@@ -45,6 +45,15 @@
             <div id="game-section" class="card" style="display:none;">
                 <h3>Draft Game <span id="join-code-label"></span> <button class="ghost-button" id="leave-game-button">Leave</button></h3>
                 <div id="seat-list" class="seat-list"></div>
+
+                <div id="host-order-section" style="display:none;">
+                    <h3>Host: Player Order</h3>
+                    <p class="seed-actions__hint">Seat 1 picks first. Change or shuffle the order any time before the draft starts.</p>
+                    <div id="host-order-list" class="item-pool"></div>
+                    <div class="action-row">
+                        <button type="button" class="secondary" id="shuffle-order-button">Shuffle Order</button>
+                    </div>
+                </div>
                 <div id="status-message" class="result-box"></div>
 
                 <div id="pool-section" style="display:none;">
@@ -564,6 +573,78 @@
                     }
                 }
 
+                function orderRowHtml(seat, seatIndex, numberOfSeats) {
+                    let upDisabled = '';
+                    if (seatIndex === 0) {
+                        upDisabled = 'disabled';
+                    }
+                    let downDisabled = '';
+                    if (seatIndex === numberOfSeats - 1) {
+                        downDisabled = 'disabled';
+                    }
+                    return `
+                        <tr>
+                            <td>${seat.seat_number}. ${escapeHtml(seat.discord_name)}</td>
+                            <td>
+                                <button type="button" class="ghost-button move-seat-button" data-seat-index="${seatIndex}" data-direction="-1" ${upDisabled}>&uarr;</button>
+                                <button type="button" class="ghost-button move-seat-button" data-seat-index="${seatIndex}" data-direction="1" ${downDisabled}>&darr;</button>
+                            </td>
+                        </tr>`;
+                }
+
+                function renderHostOrder(state) {
+                    const section = document.getElementById('host-order-section');
+                    const draftNotStarted = state.status === 'lobby' || state.status === 'generating' || state.status === 'pool_selection';
+                    if (!state.is_host || !draftNotStarted) {
+                        section.style.display = 'none';
+                        return;
+                    }
+                    section.style.display = 'block';
+
+                    let rows = '';
+                    for (let seatIndex = 0; seatIndex < state.seats.length; seatIndex++) {
+                        rows = rows + orderRowHtml(state.seats[seatIndex], seatIndex, state.seats.length);
+                    }
+                    const orderList = document.getElementById('host-order-list');
+                    orderList.innerHTML = `
+                        <table class="location-table">
+                            <tbody>${rows}</tbody>
+                        </table>`;
+
+                    const moveButtons = orderList.querySelectorAll('.move-seat-button');
+                    for (const moveButton of moveButtons) {
+                        moveButton.addEventListener('click', () => {
+                            moveSeat(state.seats, Number(moveButton.dataset.seatIndex), Number(moveButton.dataset.direction));
+                        });
+                    }
+                }
+
+                async function moveSeat(seats, seatIndex, direction) {
+                    const seatOrder = [];
+                    for (const seat of seats) {
+                        seatOrder.push(seat.seat_number);
+                    }
+                    const otherIndex = seatIndex + direction;
+                    const movingSeatNumber = seatOrder[seatIndex];
+                    seatOrder[seatIndex] = seatOrder[otherIndex];
+                    seatOrder[otherIndex] = movingSeatNumber;
+                    try {
+                        await apiPost(`/draft/${currentJoinCode}/order`, { seat_order: seatOrder });
+                        pollState();
+                    } catch (error) {
+                        setResultState(statusMessage, escapeHtml(error.message), 'error');
+                    }
+                }
+
+                async function shuffleOrder() {
+                    try {
+                        await apiPost(`/draft/${currentJoinCode}/shuffle_order`, {});
+                        pollState();
+                    } catch (error) {
+                        setResultState(statusMessage, escapeHtml(error.message), 'error');
+                    }
+                }
+
                 function updateCandidateCount() {
                     let selected = 0;
                     selectedCandidates.forEach((copies) => { selected += copies; });
@@ -737,6 +818,7 @@
 
                     setResultState(statusMessage, STATUS_LABELS[state.status] || state.status, state.status === 'error' ? 'error' : 'info');
 
+                    renderHostOrder(state);
                     renderStartingItems(state);
 
                     const hostChoosingPool = state.status === 'pool_selection' && state.is_host;
@@ -832,6 +914,7 @@
                 document.getElementById('join-game-button').addEventListener('click', joinGame);
                 document.getElementById('leave-game-button').addEventListener('click', leaveGame);
                 document.getElementById('start-draft-button').addEventListener('click', startDraft);
+                document.getElementById('shuffle-order-button').addEventListener('click', shuffleOrder);
                 document.getElementById('select-all-candidates-button').addEventListener('click', () => setAllCandidates(true));
                 document.getElementById('select-none-candidates-button').addEventListener('click', () => setAllCandidates(false));
 
