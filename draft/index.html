@@ -97,39 +97,39 @@
                 const flaskBase = FLASK_BASE_URL;
                 const POLL_INTERVAL_MS = 3000;
 
-                const ICON_BASE = 'https://cdn.jsdelivr.net/gh/Televo/kingdom-hearts-recollection@main/';
-                function iconUrl(relativePath) {
-                    return ICON_BASE + encodeURI(relativePath);
+                const ICON_BASE = './images/icons/';
+                function iconUrl(fileName) {
+                    return ICON_BASE + encodeURI(fileName);
                 }
 
                 const ITEM_ICONS = {
-                    'Blue Trinity': 'Minimal/Key Items/KH1 Key Items/Blue Trinity.png',
-                    'Red Trinity': 'Minimal/Key Items/KH1 Key Items/Red Trinity.png',
-                    'Green Trinity': 'Minimal/Key Items/KH1 Key Items/Green Trinity.png',
-                    'Yellow Trinity': 'Minimal/Key Items/KH1 Key Items/Yellow Trinity.png',
-                    'White Trinity': 'Minimal/Key Items/KH1 Key Items/White Trinity.png',
-                    'Phil Cup': 'Minimal/Key Items/KH1 Key Items/Olympus Cups.png',
-                    'Pegasus Cup': 'Minimal/Key Items/KH1 Key Items/Olympus Cups.png',
-                    'Hercules Cup': 'Minimal/Key Items/KH1 Key Items/Olympus Cups.png',
+                    'Blue Trinity': 'Blue Trinity.png',
+                    'Red Trinity': 'Red Trinity.png',
+                    'Green Trinity': 'Green Trinity.png',
+                    'Yellow Trinity': 'Yellow Trinity.png',
+                    'White Trinity': 'White Trinity.png',
+                    'Phil Cup': 'Olympus Cups.png',
+                    'Pegasus Cup': 'Olympus Cups.png',
+                    'Hercules Cup': 'Olympus Cups.png',
                 };
 
                 const CATEGORY_ICONS = {
-                    'Abilities': 'Minimal/Config/Ability.png',
-                    'Shared Abilities': 'Minimal/Config/Ability.png',
-                    'Donald Abilities': 'Minimal/Config/Ability.png',
-                    'Goofy Abilities': 'Minimal/Config/Ability.png',
-                    'Accessories': 'Minimal/Config/Accessory.png',
-                    'Accessory': 'Minimal/Config/Accessory.png',
-                    'Cups': 'Minimal/Key Items/KH1 Key Items/Olympus Cups.png',
-                    'Key Items': 'Minimal/Config/Key Item.png',
-                    'Key': 'Minimal/Config/Key Item.png',
-                    'Keyblades': 'Minimal/Config/Keyblade.png',
-                    'Spells': 'Minimal/Config/Magic.png',
-                    'Magic': 'Minimal/Config/Magic.png',
-                    'Summons': 'Minimal/Config/Summon.png',
-                    'Torn Pages': 'Minimal/Key Items/Torn Pages.png',
-                    'Trinities': 'Minimal/Key Items/KH1 Key Items/Blue Trinity.png',
-                    'Worlds': 'Minimal/Config/Map.png',
+                    'Abilities': 'Ability.png',
+                    'Shared Abilities': 'Ability.png',
+                    'Donald Abilities': 'Ability.png',
+                    'Goofy Abilities': 'Ability.png',
+                    'Accessories': 'Accessory.png',
+                    'Accessory': 'Accessory.png',
+                    'Cups': 'Olympus Cups.png',
+                    'Key Items': 'Key Item.png',
+                    'Key': 'Key Item.png',
+                    'Keyblades': 'Keyblade.png',
+                    'Spells': 'Magic.png',
+                    'Magic': 'Magic.png',
+                    'Summons': 'Summon.png',
+                    'Torn Pages': 'Torn Pages.png',
+                    'Trinities': 'Blue Trinity.png',
+                    'Worlds': 'Map.png',
                 };
 
                 function iconFor(itemName, category) {
