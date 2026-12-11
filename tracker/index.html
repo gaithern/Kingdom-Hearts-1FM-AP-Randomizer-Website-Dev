@@ -36,7 +36,13 @@
                 <span id="status-light" class="status-light"></span>
                 <span id="status-message">Not connected</span>
             </span>
-            <button id="broadcast-view-button" title="Opens the broadcast view and copies its link for OBS">Broadcast view</button>
+            <span class="broadcast-controls">
+                <label class="transparent-background-option" title="Makes the broadcast view's background transparent">
+                    <input type="checkbox" id="transparent-background-checkbox">
+                    Transparent
+                </label>
+                <button id="broadcast-view-button" title="Opens the broadcast view in a new window">Broadcast view</button>
+            </span>
             <div class="connection-fields">
                 <input id="api-address" aria-label="API address">
                 <span id="room-fields" class="room-fields" hidden>
@@ -50,21 +56,6 @@
 
         <div id="world-list" class="panel world-list"></div>
         <div id="item-grid" class="panel item-grid"></div>
-
-        <details id="tracker-options" class="panel dropdown">
-            <summary>Tracker options</summary>
-            <div class="tracker-options-heading">Important checks</div>
-            <div id="important-check-options" class="tracker-options-list"></div>
-            <div class="tracker-options-heading">Tracked items</div>
-            <div id="item-group-toggles" class="tracker-options-list"></div>
-            <div class="tracker-options-heading">Appearance</div>
-            <div id="broadcast-options" class="tracker-options-list"></div>
-            <button type="button" id="reset-options-button" class="reset-options-button">Reset to defaults</button>
-            <button type="button" id="save-options-button" class="reset-options-button">Save to file</button>
-            <button type="button" id="load-options-button" class="reset-options-button">Load from file</button>
-            <input type="file" id="load-options-file-input" accept=".json" hidden>
-            <div id="options-file-result" class="tracker-option-note"></div>
-        </details>
 
         <details class="panel dropdown">
             <summary>Seed</summary>
@@ -97,7 +88,7 @@
 <script src="tracker/tracker-html-helpers.js"></script>
 <script src="tracker/tracker-api.js"></script>
 <script src="tracker/tracker-connection.js"></script>
-<script src="tracker/tracker-archipelago.js"></script><script src="tracker/tracker-options.js"></script>
+<script src="tracker/tracker-archipelago.js"></script>
 <script src="tracker/tracker-item-counting.js"></script>
 <script src="tracker/tracker-state.js"></script>
 <script src="tracker/tracker-worlds.js"></script>

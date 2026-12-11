@@ -1,3 +1,10 @@
+function isTransparentBackgroundOn() {
+  if (isBroadcastView) {
+    return urlParameters.has("transparent");
+  }
+  return document.getElementById("transparent-background-checkbox").checked;
+}
+
 function setUpBroadcastView() {
   document.documentElement.classList.add("broadcast");
   applyBroadcastBackground();
@@ -5,7 +12,7 @@ function setUpBroadcastView() {
 }
 
 function applyBroadcastBackground() {
-  if (isOptionTurnedOn("transparent_background")) {
+  if (isTransparentBackgroundOn()) {
     document.documentElement.classList.add("transparent-background");
   } else {
     document.documentElement.classList.remove("transparent-background");
@@ -37,30 +44,14 @@ function makeBroadcastAddress() {
   } else {
     broadcastAddress += "&api=" + encodeURIComponent(getApiAddress());
   }
-  broadcastAddress += "&on=" + encodeURIComponent(getKeysOfChoicesTurnedOn().join(","));
-  return broadcastAddress;
-}
-
-function showBroadcastButtonText(text) {
-  const broadcastButton = document.getElementById("broadcast-view-button");
-  broadcastButton.textContent = text;
-  setTimeout(() => {
-    broadcastButton.textContent = "Broadcast view";
-  }, 2000);
-}
-
-async function copyBroadcastLink(broadcastAddress) {
-  try {
-    await navigator.clipboard.writeText(broadcastAddress);
-    showBroadcastButtonText("Link copied!");
-  } catch (error) {
-    return;
+  if (isTransparentBackgroundOn()) {
+    broadcastAddress += "&transparent";
   }
+  return broadcastAddress;
 }
 
 function openBroadcastView() {
   const broadcastAddress = makeBroadcastAddress();
-  copyBroadcastLink(broadcastAddress);
   const windowSize = trackerConfig.broadcastWindowSize;
   window.open(broadcastAddress, "_blank", "width=" + windowSize.width + ",height=" + windowSize.height);
 }

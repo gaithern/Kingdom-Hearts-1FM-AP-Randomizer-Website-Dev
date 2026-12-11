@@ -105,13 +105,6 @@ function getItemNameAtLocation(locationId, itemNamesYouFound) {
   return getItemName(itemId);
 }
 
-function doesAnUnknownItemCount() {
-  if (!isOptionTurnedOn("only_tracked_items_are_important")) {
-    return true;
-  }
-  return isItemTracked(trackerConfig.importantMultiworldItem.name);
-}
-
 function isItemTracked(itemName) {
   if (getWorldUnlockedByItem(itemName) !== null) {
     return true;
@@ -121,24 +114,14 @@ function isItemTracked(itemName) {
 
 function isImportantLocation(locationId, itemNamesYouFound, progressionLocations) {
   const itemName = getItemNameAtLocation(locationId, itemNamesYouFound);
-  const seedSaysItIsImportant = progressionLocations.has(locationId);
   if (itemName === null) {
-    return seedSaysItIsImportant && doesAnUnknownItemCount();
-  }
-  if (!seedSaysItIsImportant) {
-    return isOptionTurnedOn("all_tracked_items_are_important") && isItemTracked(itemName);
-  }
-  if (!isOptionTurnedOn("only_tracked_items_are_important")) {
-    return true;
+    return progressionLocations.has(locationId);
   }
   return isItemTracked(itemName);
 }
 
 function getLocationsThatMightBeImportant(itemNamesYouFound) {
   const locations = new Set(seedFiles.progression_locations || []);
-  if (!isOptionTurnedOn("all_tracked_items_are_important")) {
-    return locations;
-  }
   const itemLocationMap = seedFiles.item_location_map || {};
   for (const locationKey of Object.keys(itemLocationMap)) {
     locations.add(Number(locationKey));
@@ -186,10 +169,7 @@ function countImportantChecksPerGroup() {
 }
 
 function getCheckedLocations(rawState) {
-  let locations = rawState.checked_locations;
-  if (seedSettings.remote_items === "full") {
-    locations = locations.concat(rawState.server_checked_locations || []);
-  }
+  const locations = rawState.checked_locations;
   return [...new Set(locations)].sort((a, b) => a - b);
 }
 

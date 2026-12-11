@@ -75,20 +75,39 @@ function getCornerIconForItem(itemName) {
   return null;
 }
 
-function isCornerIconTurnedOn(trackedItem) {
-  if (!trackedItem.cornerIconItem) {
+function isUsedInThisSeed(configEntry) {
+  const onlyWhenSettingIsOn = configEntry.onlyWhenSettingIsOn;
+  if (onlyWhenSettingIsOn && seedSettings[onlyWhenSettingIsOn] !== true) {
     return false;
   }
-  return isOptionTurnedOn(trackedItem.cornerIconOption);
+  const hiddenWhenSettingIsOn = configEntry.hiddenWhenSettingIsOn;
+  if (hiddenWhenSettingIsOn && seedSettings[hiddenWhenSettingIsOn] === true) {
+    return false;
+  }
+  return true;
+}
+
+function getItemGroupsInThisSeed() {
+  const itemGroupsInThisSeed = [];
+  for (const itemGroup of trackerConfig.itemGroups) {
+    if (!isUsedInThisSeed(itemGroup)) {
+      continue;
+    }
+    const trackedItems = itemGroup.items.filter(trackedItem => isUsedInThisSeed(trackedItem));
+    if (trackedItems.length > 0) {
+      itemGroupsInThisSeed.push({ key: itemGroup.key, name: itemGroup.name, items: trackedItems });
+    }
+  }
+  return itemGroupsInThisSeed;
 }
 
 function getTrackedItemThatCounts(itemName) {
-  for (const itemGroup of getItemGroupsTurnedOn()) {
+  for (const itemGroup of getItemGroupsInThisSeed()) {
     for (const trackedItem of itemGroup.items) {
       if (trackedItem.countsItems.includes(itemName)) {
         return trackedItem;
       }
-      if (trackedItem.cornerIconItem === itemName && isCornerIconTurnedOn(trackedItem)) {
+      if (trackedItem.cornerIconItem === itemName) {
         return trackedItem;
       }
     }

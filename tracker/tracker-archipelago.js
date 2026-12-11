@@ -349,7 +349,6 @@ function makeRoomRawState() {
     in_gummi: false,
     victory: roomData.victory,
     checked_locations: Array.from(roomData.checkedLocations),
-    server_checked_locations: [],
     items: getItemsNotFoundInYourOwnGame(roomData.receivedItems, roomData.slot),
   };
 }

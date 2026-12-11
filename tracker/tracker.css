@@ -95,8 +95,27 @@
   flex-grow: 2;
 }
 
-#broadcast-view-button {
+.broadcast-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
+}
+
+.transparent-background-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--faded-text-color);
+  cursor: pointer;
+}
+
+.tracker-toolbar .transparent-background-option input {
+  width: auto;
+  padding: 0;
+  cursor: pointer;
 }
 
 .tracker-toolbar button:hover {
@@ -330,56 +349,6 @@
 .item.not-owned .corner-icon img {
   opacity: 1;
   filter: drop-shadow(0 0 1px #000000) drop-shadow(0 0 2px #000000);
-}
-
-.tracker-options-heading {
-  margin-top: 10px;
-  color: var(--faded-text-color);
-}
-
-.tracker-options-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 4px 12px;
-  margin-top: 4px;
-}
-
-#important-check-options,
-#broadcast-options {
-  grid-template-columns: 1fr;
-}
-
-.tracker-option {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.tracker-option input {
-  margin: 0;
-}
-
-.tracker-option.unavailable {
-  cursor: default;
-  color: var(--faded-text-color);
-}
-
-.reset-options-button {
-  margin: 12px 0 2px;
-  padding: 2px 10px;
-  font-size: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--chip-background);
-  color: var(--text-color);
-  cursor: pointer;
-}
-
-.tracker-option-note {
-  margin: -2px 0 2px 19px;
-  font-size: 11px;
-  color: var(--faded-text-color);
 }
 
 .item-cell {

@@ -41,10 +41,28 @@ function useSeedFiles(files) {
   seedFiles = files;
   seedSettings = files.settings;
   buildLocationCatalog();
-  drawTrackerOptions();
+}
+
+async function isLoadedSeedStillInTheGame() {
+  const result = await fetchFromApi("/settings");
+  if (result.missing) {
+    return false;
+  }
+  const sameSeed = result.data.seed === seedSettings.seed;
+  const sameSlot = result.data.slot_name === seedSettings.slot_name;
+  return sameSeed && sameSlot;
 }
 
 async function checkLocalApi(sessionWhenStarted) {
+  if (seedFiles !== null) {
+    const seedIsTheSame = await isLoadedSeedStillInTheGame();
+    if (sessionWhenStarted !== connectionSession) {
+      return;
+    }
+    if (!seedIsTheSame) {
+      forgetSeed();
+    }
+  }
   if (seedFiles === null) {
     const files = await loadSeedFilesFromApi();
     if (sessionWhenStarted !== connectionSession) {
@@ -55,6 +73,10 @@ async function checkLocalApi(sessionWhenStarted) {
       return;
     }
     useSeedFiles(files);
+  }
+  if (seedSettings.remote_items === "full") {
+    showConnectionStatus("Full remote: use AP mode", "disconnected");
+    return;
   }
   const result = await fetchFromApi("/state");
   if (sessionWhenStarted !== connectionSession) {
@@ -104,7 +126,10 @@ function handleNewState(stateText, rawState) {
 
 function forgetEverything() {
   connectionSession += 1;
-  const aSeedWasLoaded = seedSettings !== null;
+  forgetSeed();
+}
+
+function forgetSeed() {
   seedFiles = null;
   locationCatalog = null;
   locationGroups = [];
@@ -113,7 +138,4 @@ function forgetEverything() {
   currentState = null;
   itemCountsLastTime = null;
   foundItemKeysLastTime = null;
-  if (aSeedWasLoaded) {
-    drawTrackerOptions();
-  }
 }

@@ -38,7 +38,7 @@ function placeItemGroupsIntoRows(itemGroups) {
 }
 
 function drawItemGrid(itemCounts) {
-  const rows = placeItemGroupsIntoRows(getItemGroupsTurnedOn());
+  const rows = placeItemGroupsIntoRows(getItemGroupsInThisSeed());
   let html = "";
   for (const row of rows) {
     html += '<div class="item-row">';
@@ -64,7 +64,7 @@ function makeTrackedItemHtml(trackedItem, itemCounts) {
     }
   }
   let youHaveTheCornerItem = false;
-  if (isCornerIconTurnedOn(trackedItem)) {
+  if (trackedItem.cornerIconItem) {
     youHaveTheCornerItem = howManyYouHave(itemCounts, trackedItem.cornerIconItem) > 0;
     if (itemCountsLastTime !== null && howManyYouHave(itemCounts, trackedItem.cornerIconItem) > howManyYouHave(itemCountsLastTime, trackedItem.cornerIconItem)) {
       countGrewSinceLastTime = true;
