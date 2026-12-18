@@ -3,7 +3,9 @@
   "world": "End of the World",
   "worldId": 16,
   "room": "World Terminus: Neverland",
-  "exclude": [],
+  "exclude": [
+    "Invisible"
+  ],
   "pairs": [
     {
       "enemy": "Pirate",
