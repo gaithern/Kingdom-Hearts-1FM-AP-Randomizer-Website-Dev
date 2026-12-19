@@ -29,7 +29,7 @@ const trackerConfig = {
     "traverse_town":      { "name": "Traverse Town", "category": "Traverse Town", "worldId": 3, "icon": "tracker/images/Traverse Town KH1.png", "chestKeyblade": "Lionheart" },
     "wonderland":         { "name": "Wonderland", "category": "Wonderland", "worldId": 4, "icon": "tracker/images/Wonderland.png", "chestKeyblade": "Lady Luck", "unlockedByItem": "Wonderland" },
     "deep_jungle":        { "name": "Deep Jungle", "category": "Deep Jungle", "worldId": 5, "icon": "tracker/images/Deep Jungle.png", "chestKeyblade": "Jungle King", "unlockedByItem": "Deep Jungle" },
-    "hundred_acre_wood":  { "name": "100 Acre Wood", "category": "100 Acre Wood", "worldId": 6, "icon": "tracker/images/100 Acre Wood.png", "chestKeyblade": "Spellbinder" },
+    "hundred_acre_wood":  { "name": "100 Acre Wood", "category": "100 Acre Wood", "worldId": 6, "icon": "tracker/images/100 Acre Wood.png", "chestKeyblade": "Spellbinder", "unlockedByItem": "Old Book" },
     "agrabah":            { "name": "Agrabah", "category": "Agrabah", "worldId": 8, "icon": "tracker/images/Agrabah.png", "chestKeyblade": "Three Wishes", "unlockedByItem": "Agrabah" },
     "atlantica":          { "name": "Atlantica", "category": "Atlantica", "worldId": 9, "icon": "tracker/images/Atlantica KH1.png", "chestKeyblade": "Crabclaw", "unlockedByItem": "Atlantica" },
     "halloween_town":     { "name": "Halloween Town", "category": "Halloween Town", "worldId": 10, "icon": "tracker/images/Halloween Town.png", "chestKeyblade": "Pumpkinhead", "unlockedByItem": "Halloween Town" },
