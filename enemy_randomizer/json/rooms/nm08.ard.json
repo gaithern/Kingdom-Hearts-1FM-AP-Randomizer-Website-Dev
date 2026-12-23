@@ -24,8 +24,9 @@
       "msetIndex": [
         45
       ],
-      "randomize": true,
-      "exclude": []
+      "randomize": false,
+      "exclude": [],
+      "lockedReason": "cutscene"
     },
     {
       "enemy": "Search Ghost (Halloween Town)",

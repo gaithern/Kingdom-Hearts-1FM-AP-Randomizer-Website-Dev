@@ -113,6 +113,7 @@ says why:
 | --- | --- |
 | `extramset` | the enemy owns a second animation set elsewhere in the room, so swapping the model would orphan it |
 | `variant` | the `msetIndex` slot holds a scripted variant of the enemy's own set (`xa_ex_2020_sora.mset`), which no other enemy has |
+| `cutscene` | a cutscene plays its own animation on the enemy, made for that enemy's skeleton only (the Gargoyles Oogie Boogie summons in `nm08`) |
 
 Setting one of these back to `"randomize": true` will produce a mod that builds but is
 likely to crash or animate wrongly in that room.
